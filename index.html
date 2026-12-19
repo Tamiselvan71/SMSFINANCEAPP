@@ -113,9 +113,9 @@ const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:
 const val=id=>Number(document.getElementById(id).value)||0;
 const today=()=>new Date().toLocaleDateString("en-CA");
 
-date.value=today();
-searchDate.value=today();
-month.value=today().slice(0,7);
+document.getElementById("date").value=today();
+document.getElementById("searchDate").value=today();
+document.getElementById("month").value=today().slice(0,7);
 
 function addItem(name="",qty="",buy="",sell=""){
 items.push({name,qty,buy,sell});
@@ -146,10 +146,10 @@ let purchase=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.buy)||0),0);
 let extra=val("purchaseExpense")+val("transport")+val("coolie")+val("other");
 let expense=purchase+extra;
 let profit=sales-expense;
-todaySales.textContent=money(sales);
-todayPurchase.textContent=money(purchase);
-todayExpense.textContent=money(expense);
-todayProfit.textContent=money(profit);
+document.getElementById("todaySales").textContent=money(sales);
+document.getElementById("todayPurchase").textContent=money(purchase);
+document.getElementById("todayExpense").textContent=money(expense);
+document.getElementById("todayProfit").textContent=money(profit);
 return {sales,itemPurchase:purchase,totalExpense:expense,profit};
 }
 ["purchaseExpense","transport","coolie","other"].forEach(id=>{
@@ -186,10 +186,10 @@ renderItems();
 window.scrollTo({top:0,behavior:"smooth"});
 }
 function showRecords(){
-let d=searchDate.value;
+let d=document.getElementById("searchDate").value;
 let list=Object.keys(data).sort().reverse();
 if(d)list=list.filter(x=>x===d);
-records.innerHTML=list.length?list.map(k=>{
+document.getElementById("records").innerHTML=list.length?list.map(k=>{
 let x=data[k];
 return `<div class="record">
 <b>${k}</b>
@@ -210,10 +210,10 @@ function refresh(){
 let list=Object.values(data);
 let s=list.reduce((a,x)=>a+x.sales,0);
 let e=list.reduce((a,x)=>a+x.totalExpense,0);
-allSales.textContent=money(s);
-allExpense.textContent=money(e);
-allProfit.textContent=money(s-e);
-allDays.textContent=list.length;
+document.getElementById("allSales").textContent=money(s);
+document.getElementById("allExpense").textContent=money(e);
+document.getElementById("allProfit").textContent=money(s-e);
+document.getElementById("allDays").textContent=list.length;
 monthly();
 }
 function monthly(){
@@ -221,9 +221,9 @@ let m=document.getElementById("month").value;
 let list=Object.values(data).filter(x=>x.date.startsWith(m));
 let s=list.reduce((a,x)=>a+x.sales,0);
 let e=list.reduce((a,x)=>a+x.totalExpense,0);
-mSales.textContent=money(s);
-mExpense.textContent=money(e);
-mProfit.textContent=money(s-e);
+document.getElementById("mSales").textContent=money(s);
+document.getElementById("mExpense").textContent=money(e);
+document.getElementById("mProfit").textContent=money(s-e);
 }
 
 function makeImage(d){
@@ -270,7 +270,6 @@ ctx.textAlign="right";ctx.fillText(money(d.profit),840,y+47);
 c.toBlob(resolve,"image/png");
 });
 }
-
 async function shareSaved(d){await shareData(data[d]);}
 async function shareDay(){await shareData(getForm());}
 async function shareData(d){
