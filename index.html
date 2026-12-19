@@ -15,7 +15,7 @@ main{max-width:850px;margin:auto;padding:12px}
 .card{background:white;padding:15px;border-radius:13px;margin-bottom:13px;box-shadow:0 2px 8px #0001}
 h3{margin:0 0 13px;color:#174d35}
 label{display:block;font-size:13px;margin:10px 0 5px;font-weight:bold}
-input{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:8px;font-size:15px}
+input{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:8px;font-size:16px}
 button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;cursor:pointer}
 .primary{background:#176b43;color:white;width:100%;margin-top:12px}
 .whatsapp{background:#20b85a;color:white;width:100%;margin-top:10px}
@@ -31,18 +31,6 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;c
 .record{padding:12px;border-bottom:1px solid #ddd}
 .record button{margin:5px 3px 0 0}
 .total{font-weight:bold;color:#176b43}
-
-/* KEYBOARD FIX ONLY */
-input{
-font-size:16px !important;
-touch-action:manipulation;
--webkit-appearance:none;
-}
-input:focus{
-scroll-margin-top:100px;
-scroll-margin-bottom:200px;
-outline-color:#176b43;
-}
 </style>
 </head>
 <body>
@@ -51,6 +39,7 @@ outline-color:#176b43;
 <p>தினசரி வரவு செலவு மற்றும் லாப கணக்கு</p>
 </header>
 <main>
+
 <div class="card">
 <h3>📊 மொத்த கணக்கு</h3>
 <div class="stats">
@@ -115,6 +104,7 @@ outline-color:#176b43;
 <label>Backup Restore</label>
 <input type="file" id="restoreFile" accept=".json" onchange="restore(event)">
 </div>
+
 </main>
 
 <script>
@@ -152,8 +142,26 @@ document.getElementById("items").innerHTML=items.map((x,i)=>`
 calculate();
 }
 
-function updateItem(i,k,v){items[i][k]=v;renderItems();}
-function removeItem(i){items.splice(i,1);renderItems();}
+/* KEYBOARD PROBLEM FIX */
+function updateItem(i,k,v){
+items[i][k]=v;
+
+let itemBox=document.getElementById("items").children[i];
+
+if(itemBox && (k==="qty" || k==="sell")){
+let totalInput=itemBox.querySelectorAll("input")[3];
+if(totalInput){
+totalInput.value=money(Number(items[i].qty||0)*Number(items[i].sell||0));
+}
+}
+
+calculate();
+}
+
+function removeItem(i){
+items.splice(i,1);
+renderItems();
+}
 
 function calculate(){
 let sales=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.sell)||0),0);
@@ -161,10 +169,12 @@ let purchase=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.buy)||0),0);
 let extra=val("purchaseExpense")+val("transport")+val("coolie")+val("other");
 let expense=purchase+extra;
 let profit=sales-expense;
+
 document.getElementById("todaySales").textContent=money(sales);
 document.getElementById("todayPurchase").textContent=money(purchase);
 document.getElementById("todayExpense").textContent=money(expense);
 document.getElementById("todayProfit").textContent=money(profit);
+
 return {sales,itemPurchase:purchase,totalExpense:expense,profit};
 }
 
@@ -269,6 +279,75 @@ ctx.font="21px Arial";
 d.items.forEach(x=>{
 ctx.fillText(x.name+" | Qty: "+x.qty,50,y);y+=30;
 ctx.fillText("கொள்முதல்: "+money(x.qty*x.buy)+" | விற்பனை: "+money(x.qty*x.sell),70,y);y+=48;
+});
+y+=10;
+ctx.strokeStyle="#ccc";ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(860,y);ctx.stroke();
+y+=45;ctx.font="22px Arial";
+[
+["மொத்த விற்பனை",money(d.sales)],
+["பொருள் கொள்முதல்",money(d.itemPurchase)],
+["கூடுதல் கொள்முதல்",money(d.purchaseExpense)],
+["Transport",money(d.transport)],
+["Coolie",money(d.coolie)],
+["மற்ற செலவுகள்",money(d.other)],
+["மொத்த செலவு",money(d.totalExpense)]
+].forEach(a=>{
+ctx.fillStyle="#222";ctx.textAlign="left";ctx.fillText(a[0],50,y);
+ctx.textAlign="right";ctx.fillText(a[1],850,y);y+=43;
+});
+ctx.fillStyle="#123d2b";ctx.fillRect(35,y,830,75);
+ctx.fillStyle="white";ctx.font="bold 28px Arial";
+ctx.textAlign="left";ctx.fillText("நிகர லாபம்",55,y+47);
+ctx.textAlign="right";ctx.fillText(money(d.profit),840,y+47);
+c.toBlob(resolve,"image/png");
+});
+}
+
+async function shareSaved(d){await shareData(data[d]);}
+async function shareDay(){await shareData(getForm());}
+
+async function shareData(d){
+try{
+let blob=await makeImage(d);
+let file=new File([blob],"SMS-Mandi-"+d.date+".png",{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:"SMS Commission Mandi",text:"தினசரி கணக்கு"});
+}else{
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="SMS-Mandi-"+d.date+".png";a.click();
+alert("Image Download செய்யப்பட்டது. WhatsApp-ல் பகிரவும்.");
+}
+}catch(e){alert("Image Share முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.");}
+}
+
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="SMS-Mandi-Backup.json";a.click();
+}
+
+function restore(e){
+let f=e.target.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=()=>{
+try{
+let x=JSON.parse(r.result);
+if(!x||typeof x!=="object"||Array.isArray(x))throw Error();
+if(!confirm("பழைய Backup-ஐ Restore செய்யவா?"))return;
+data=x;localStorage.setItem(KEY,JSON.stringify(data));
+refresh();showRecords();alert("Backup Restore வெற்றி!");
+}catch(err){alert("தவறான Backup File");}
+};
+r.readAsText(f);
+}
+
+addItem();
+refresh();
+showRecords();
+</script>
+</body>
+</html>
+்: "+money(x.qty*x.buy)+" | விற்பனை: "+money(x.qty*x.sell),70,y);y+=48;
 });
 y+=10;
 ctx.strokeStyle="#ccc";ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(860,y);ctx.stroke();
