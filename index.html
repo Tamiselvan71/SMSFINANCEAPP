@@ -1,346 +1,304 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123c32">
-<title>SMS Commission Mandi - Finance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS Commission Mandi - Daily Profit</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5f3;color:#172b25;font-family:Arial,sans-serif}
-header{background:#123c32;color:white;padding:20px 16px}
+body{margin:0;background:#f3f6f4;font-family:Arial,sans-serif;color:#17251c}
+header{background:#12452d;color:white;padding:20px 16px}
 header h2{margin:0;font-size:21px}
-header p{margin:6px 0 0;color:#c8ddd5;font-size:12px}
-nav{display:flex;overflow:auto;background:white;padding:8px;gap:7px;position:sticky;top:0;z-index:5}
-nav button{white-space:nowrap;border:0;background:#edf3ef;padding:11px 14px;border-radius:9px;font-weight:bold;color:#245344}
-nav button.active{background:#123c32;color:white}
-main{padding:14px;max-width:850px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card,.panel{background:white;padding:15px;border-radius:13px;margin-bottom:12px;box-shadow:0 2px 8px #00000008}
-.card small{color:#66766e;font-size:12px}
-.card h2{font-size:22px;margin:9px 0 0;overflow-wrap:anywhere}
-.green{color:#16804e}.red{color:#d33c3c}.orange{color:#d68b13}
-h3{font-size:16px;margin:5px 0 14px}
-label{display:block;font-size:12px;font-weight:bold;margin:12px 0 5px;color:#53645c}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce5df;border-radius:8px;font-size:15px;background:#fff;color:#172b25}
-.btn{width:100%;border:0;padding:13px;border-radius:9px;background:#123c32;color:white;font-size:14px;font-weight:bold;margin-top:13px}
-.btn.secondary{background:#e8f0eb;color:#123c32}
-.btn.danger{background:#c43c3c;color:white}
-.item{padding:13px 0;border-bottom:1px solid #edf0ed}
-.item:last-child{border:0}
-.item b{font-size:14px}
-.item small{display:block;color:#758078;margin-top:5px}
-.item strong{float:right}
-.flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.badge{font-size:11px;background:#edf3ef;padding:5px 8px;border-radius:5px}
-.warning{background:#fff0dc;color:#9a5a00;padding:12px;border-radius:9px;margin-bottom:12px;font-size:13px}
-.empty{text-align:center;color:#84918a;padding:20px}
-.actions{display:flex;gap:7px;margin-top:9px}
-.actions button{border:0;padding:7px 10px;border-radius:6px;background:#eaf0ec}
+header p{margin:6px 0 0;font-size:12px;color:#d5eadc}
+.container{max-width:850px;margin:auto;padding:12px}
+.card{background:white;border-radius:13px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #00000009}
+h3{margin:0 0 14px;font-size:17px}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}
+input{width:100%;padding:12px;border:1px solid #dce5df;border-radius:8px;font-size:15px}
+button{border:0;padding:12px 15px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
+.primary{background:#167c45;color:white}
+.secondary{background:#e5eee8;color:#12452d}
+.danger{background:#ffe7e7;color:#b42318}
+.full{width:100%;margin-top:10px}
+.item{border:1px solid #dce5df;border-radius:10px;padding:12px;margin:10px 0;background:#fbfdfb}
+.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .wide{grid-column:span 2}
+.total{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #dce5df;font-size:14px}
+.profit{background:#e4f5e9;border-radius:10px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.profit strong{font-size:23px;color:#087b36}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f0f6f2;border-radius:10px;padding:12px}
+.stat small{color:#617268}
+.stat b{display:block;font-size:19px;margin-top:7px}
+.history-row{border-bottom:1px solid #dce5df;padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.history-row button{padding:8px 10px}
+.muted{color:#758278;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+@media(max-width:420px){.container{padding:10px}}
 </style>
 </head>
 <body>
 <header>
 <h2>SMS COMMISSION MANDI</h2>
-<p>DAILY FINANCE MANAGEMENT SYSTEM</p>
+<p>DAILY BUSINESS PROFIT & ACCOUNTS</p>
 </header>
 
-<nav id="nav">
-<button class="active" onclick="show('dashboard',this)">Dashboard</button>
-<button onclick="show('entry',this)">Add Entry</button>
-<button onclick="show('customers',this)">Customer Bakki</button>
-<button onclick="show('suppliers',this)">Supplier Bakki</button>
-<button onclick="show('history',this)">History</button>
-<button onclick="show('reports',this)">Reports</button>
-<button onclick="show('settings',this)">Settings</button>
-</nav>
+<div class="container">
 
-<main>
+<div class="card">
+<h3>📅 Select Daily Account</h3>
+<label>Select Date</label>
+<input type="date" id="date">
+<div class="actions" style="margin-top:12px">
+<button class="secondary" onclick="loadDate()">Open Date</button>
+<button class="secondary" onclick="newToday()">Today</button>
+</div>
+<p class="muted" id="status">New daily account</p>
+</div>
 
-<section id="dashboard" class="page active">
-<h3>Business Overview</h3>
-<div id="warning"></div>
-<div class="cards">
-<div class="card"><small>Opening Balance</small><h2 id="opening">₹0</h2></div>
-<div class="card"><small>Current Cash Balance</small><h2 class="green" id="balance">₹0</h2></div>
-<div class="card"><small>Today's Income</small><h2 class="green" id="income">₹0</h2></div>
-<div class="card"><small>Today's Expenses</small><h2 class="red" id="expense">₹0</h2></div>
-<div class="card"><small>Customer Pending</small><h2 id="customerTotal">₹0</h2></div>
-<div class="card"><small>Supplier Pending</small><h2 id="supplierTotal">₹0</h2></div>
+<div class="card">
+<h3>🛒 Item Sales Details</h3>
+<div id="items"></div>
+<button class="secondary full" onclick="addItem()">+ Add Item</button>
 </div>
-<div class="panel">
-<h3>Today's Summary</h3>
-<div class="flex"><span>Total Money In</span><b id="totalIn">₹0</b></div><br>
-<div class="flex"><span>Total Money Out</span><b id="totalOut">₹0</b></div><br>
-<div class="flex"><span>Net Cash Movement</span><b id="net">₹0</b></div>
-</div>
-<div class="panel">
-<h3>Recent Transactions</h3>
-<div id="recent"></div>
-</div>
-</section>
 
-<section id="entry" class="page">
-<div class="panel">
-<h3>Add Daily Transaction</h3>
-<label>Transaction Type</label>
-<select id="type" onchange="changeType()">
-<option value="income">Income / Vasool</option>
-<option value="expense">Expense / Selavu</option>
-<option value="customer">Customer Credit / Bakki</option>
-<option value="customerpay">Customer Bakki Collection</option>
-<option value="supplier">Supplier Purchase / Bakki</option>
-<option value="supplierpay">Supplier Payment</option>
-</select>
-<label>Date</label><input type="date" id="date">
-<label>Person / Shop Name</label><input id="person" placeholder="Name or shop">
-<label>Amount (₹)</label><input type="number" id="amount" placeholder="Amount" min="0">
-<label>Payment Mode</label>
-<select id="mode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Credit</option></select>
-<label>Description</label><input id="note" placeholder="Details">
-<button class="btn" onclick="saveEntry()">SAVE TRANSACTION</button>
-<p id="editInfo"></p>
+<div class="card">
+<h3>💸 Daily Expenses</h3>
+<div class="grid">
+<div><label>Transport ₹</label><input type="number" id="transport" min="0" step="0.01" oninput="calculate()"></div>
+<div><label>Coolie ₹</label><input type="number" id="coolie" min="0" step="0.01" oninput="calculate()"></div>
+<div class="wide"><label>Other Expenses ₹</label><input type="number" id="other" min="0" step="0.01" oninput="calculate()"></div>
 </div>
-</section>
+</div>
 
-<section id="customers" class="page">
-<div class="panel">
-<h3>Customer Outstanding</h3>
-<input id="customerSearch" placeholder="Search customer..." oninput="render()">
-<div id="customerList"></div>
+<div class="card">
+<h3>📊 Daily Profit Calculation</h3>
+<div class="total"><span>Total Item Amount</span><b id="totalSales">₹0.00</b></div>
+<div class="total"><span>Transport</span><b id="showTransport">₹0.00</b></div>
+<div class="total"><span>Coolie</span><b id="showCoolie">₹0.00</b></div>
+<div class="total"><span>Other Expenses</span><b id="showOther">₹0.00</b></div>
+<div class="total"><span>Total Expenses</span><b id="totalExpense">₹0.00</b></div>
+<div class="profit"><b>NET PROFIT</b><strong id="profit">₹0.00</strong></div>
+<p class="muted">Profit = Total Item Amount − Total Expenses</p>
 </div>
-</section>
 
-<section id="suppliers" class="page">
-<div class="panel">
-<h3>Supplier Outstanding</h3>
-<input id="supplierSearch" placeholder="Search supplier..." oninput="render()">
-<div id="supplierList"></div>
+<div class="card">
+<h3>💾 Save Account</h3>
+<button class="primary full" onclick="saveAccount()">SAVE DAILY ACCOUNT</button>
+<button class="secondary full" onclick="clearForm()">Clear Form</button>
 </div>
-</section>
 
-<section id="history" class="page">
-<div class="panel">
-<h3>Transaction History</h3>
-<label>Filter Date</label><input type="date" id="filterDate" onchange="render()">
-<button class="btn secondary" onclick="document.getElementById('filterDate').value='';render()">Show All</button>
-<div id="historyList"></div>
+<div class="card">
+<h3>📚 Previous Date Accounts</h3>
+<div class="summary">
+<div class="stat"><small>Total Saved Days</small><b id="days">0</b></div>
+<div class="stat"><small>All Time Profit</small><b id="allProfit">₹0</b></div>
 </div>
-</section>
+<div id="history" style="margin-top:12px"></div>
+</div>
 
-<section id="reports" class="page">
-<div class="panel">
-<h3>Monthly Business Report</h3>
-<label>Select Month</label><input type="month" id="month" onchange="render()">
-<div id="monthly"></div>
-</div>
-</section>
-
-<section id="settings" class="page">
-<div class="panel">
-<h3>Finance Settings</h3>
-<label>Opening Cash Balance (₹)</label>
-<input id="openingInput" type="number">
-<label>Minimum Balance Limit (₹)</label>
-<input id="limitInput" type="number">
-<button class="btn" onclick="saveSettings()">SAVE SETTINGS</button>
-</div>
-<div class="panel">
-<h3>Backup & Restore</h3>
-<button class="btn secondary" onclick="backup()">DOWNLOAD BACKUP</button>
-<label>Restore Backup JSON</label>
+<div class="card">
+<h3>🔐 Data Backup</h3>
+<button class="secondary full" onclick="backup()">Download Backup</button>
+<label>Restore Backup</label>
 <input type="file" id="restoreFile" accept=".json">
-<button class="btn secondary" onclick="restore()">RESTORE DATA</button>
-<button class="btn danger" onclick="clearAll()">DELETE ALL DATA</button>
+<button class="secondary full" onclick="restore()">Restore Data</button>
+<p class="muted">Download backup regularly. Browser data may be lost if browser storage is cleared.</p>
 </div>
-</section>
-
-</main>
+</div>
 
 <script>
-const KEY="SMS_FINANCE_MANAGER_V1";
-let db=JSON.parse(localStorage.getItem(KEY)||'{"entries":[],"opening":0,"limit":10000}');
-let editId=null;
+const KEY="SMS_MANDI_DAILY_PROFIT_V1";
+let records={};
 
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
-function today(){return new Date().toLocaleDateString("en-CA")}
-function show(id,btn){
-document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-btn.classList.add("active");
-render();
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-document.getElementById("date").value=today();
-document.getElementById("month").value=today().slice(0,7);
-
-function changeType(){
-let t=document.getElementById("type").value;
-document.getElementById("mode").value=
-["customer","supplier"].includes(t)?"Credit":"Cash";
+function money(n){
+ return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-
-function saveEntry(){
-let type=document.getElementById("type").value;
-let person=document.getElementById("person").value.trim();
-let amount=Number(document.getElementById("amount").value);
-let date=document.getElementById("date").value;
-if(!date||!amount||amount<=0){alert("Date and valid amount enter pannunga");return}
-if(["customer","customerpay","supplier","supplierpay"].includes(type)&&!person){
-alert("Person name enter pannunga");return;
+function loadData(){
+ try{records=JSON.parse(localStorage.getItem(KEY)||"{}");}
+ catch(e){records={};}
 }
-let obj={
-id:editId||Date.now(),
-type,person,amount,date,
-mode:document.getElementById("mode").value,
-note:document.getElementById("note").value
-};
-if(editId){
-db.entries=db.entries.map(x=>x.id===editId?obj:x);
-editId=null;
-}else db.entries.push(obj);
-document.getElementById("person").value="";
-document.getElementById("amount").value="";
-document.getElementById("note").value="";
-document.getElementById("editInfo").innerText="";
-save();
-alert("Saved successfully!");
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(records));
 }
-
-function editEntry(id){
-let x=db.entries.find(e=>e.id===id);
-if(!x)return;
-editId=id;
-show("entry",document.querySelectorAll("nav button")[1]);
-document.getElementById("type").value=x.type;
-document.getElementById("person").value=x.person;
-document.getElementById("amount").value=x.amount;
-document.getElementById("date").value=x.date;
-document.getElementById("mode").value=x.mode;
-document.getElementById("note").value=x.note;
-document.getElementById("editInfo").innerText="Editing transaction";
+function addItem(name="",qty="",rate=""){
+ const box=document.createElement("div");
+ box.className="item";
+ box.innerHTML=`
+ <div class="item-top"><b>Item Details</b><button class="danger remove" type="button">Remove</button></div>
+ <label>Item Name</label><input class="itemName" placeholder="Tomato / Onion / Garlic">
+ <div class="grid">
+ <div><label>Quantity</label><input class="qty" type="number" min="0" step="0.01" placeholder="0"></div>
+ <div><label>Rate ₹</label><input class="rate" type="number" min="0" step="0.01" placeholder="0"></div>
+ </div>
+ <div class="total"><span>Item Total</span><b class="itemTotal">₹0.00</b></div>`;
+ box.querySelector(".itemName").value=name;
+ box.querySelector(".qty").value=qty;
+ box.querySelector(".rate").value=rate;
+ box.querySelectorAll("input").forEach(el=>el.addEventListener("input",calculate));
+ box.querySelector(".remove").onclick=()=>{box.remove();calculate();};
+ document.getElementById("items").appendChild(box);
+ calculate();
 }
-
-function deleteEntry(id){
-if(confirm("Delete this transaction?")){
-db.entries=db.entries.filter(x=>x.id!==id);
-save();
+function getItems(){
+ return [...document.querySelectorAll(".item")].map(box=>({
+ name:box.querySelector(".itemName").value.trim(),
+ qty:Number(box.querySelector(".qty").value)||0,
+ rate:Number(box.querySelector(".rate").value)||0
+ })).filter(x=>x.name||x.qty||x.rate);
 }
+function calculate(){
+ let total=0;
+ document.querySelectorAll(".item").forEach(box=>{
+ const qty=Number(box.querySelector(".qty").value)||0;
+ const rate=Number(box.querySelector(".rate").value)||0;
+ const amount=qty*rate;
+ total+=amount;
+ box.querySelector(".itemTotal").textContent=money(amount);
+ });
+ const t=Number(document.getElementById("transport").value)||0;
+ const c=Number(document.getElementById("coolie").value)||0;
+ const o=Number(document.getElementById("other").value)||0;
+ const expenses=t+c+o;
+ const profit=total-expenses;
+ document.getElementById("totalSales").textContent=money(total);
+ document.getElementById("showTransport").textContent=money(t);
+ document.getElementById("showCoolie").textContent=money(c);
+ document.getElementById("showOther").textContent=money(o);
+ document.getElementById("totalExpense").textContent=money(expenses);
+ document.getElementById("profit").textContent=money(profit);
+ document.getElementById("profit").style.color=profit<0?"#b42318":"#087b36";
 }
-
-function customerBalances(){
-let map={};
-db.entries.forEach(x=>{
-if(!x.person)return;
-if(!["customer","customerpay"].includes(x.type))return;
-map[x.person]=(map[x.person]||0)+(x.type==="customer"?x.amount:-x.amount);
-});
-return map;
+function clearForm(){
+ document.getElementById("items").innerHTML="";
+ ["transport","coolie","other"].forEach(id=>document.getElementById(id).value="");
+ addItem();
+ calculate();
+ document.getElementById("status").textContent="New account";
 }
-function supplierBalances(){
-let map={};
-db.entries.forEach(x=>{
-if(!x.person)return;
-if(!["supplier","supplierpay"].includes(x.type))return;
-map[x.person]=(map[x.person]||0)+(x.type==="supplier"?x.amount:-x.amount);
-});
-return map;
+function newToday(){
+ document.getElementById("date").value=today();
+ loadDate();
 }
-function sum(arr){return arr.reduce((a,b)=>a+b,0)}
-function cashEffect(x){
-if(["income","customerpay"].includes(x.type))return x.amount;
-if(["expense","supplierpay"].includes(x.type))return -x.amount;
-return 0;
+function loadDate(){
+ const d=document.getElementById("date").value;
+ if(!d){alert("Select a date");return;}
+ clearForm();
+ const rec=records[d];
+ if(rec){
+ document.getElementById("items").innerHTML="";
+ (rec.items||[]).forEach(x=>addItem(x.name,x.qty,x.rate));
+ document.getElementById("transport").value=rec.transport||"";
+ document.getElementById("coolie").value=rec.coolie||"";
+ document.getElementById("other").value=rec.other||"";
+ document.getElementById("status").textContent="Saved account opened – edit and save to update";
+ }else{
+ document.getElementById("status").textContent="No saved account for this date – new entry";
+ }
+ calculate();
 }
-function listBalances(id,map,search){
-let el=document.getElementById(id);
-let keys=Object.keys(map).filter(k=>map[k]>0&&k.toLowerCase().includes(search.toLowerCase()));
-el.innerHTML=keys.length?keys.map(k=>`<div class="item"><b>${esc(k)}</b><strong>${money(map[k])}</strong><small>Outstanding balance</small></div>`).join(""):'<div class="empty">No pending balances</div>';
+function saveAccount(){
+ const d=document.getElementById("date").value;
+ if(!d){alert("Select date first");return;}
+ const items=getItems();
+ if(!items.length){alert("Enter at least one item");return;}
+ const total=items.reduce((s,x)=>s+x.qty*x.rate,0);
+ const transport=Number(document.getElementById("transport").value)||0;
+ const coolie=Number(document.getElementById("coolie").value)||0;
+ const other=Number(document.getElementById("other").value)||0;
+ records[d]={items,transport,coolie,other,total,profit:total-transport-coolie-other,updatedAt:new Date().toISOString()};
+ try{
+ persist();
+ document.getElementById("status").textContent="Saved successfully – "+d;
+ renderHistory();
+ alert("Daily account saved successfully!");
+ }catch(e){
+ alert("Unable to save. Browser storage may be full.");
+ }
 }
-function esc(s){
-return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function deleteDate(){
+ const d=document.getElementById("date").value;
+ if(!d||!records[d]){alert("No saved account for this date");return;}
+ if(confirm("Delete account for "+d+"?")){
+ delete records[d];
+ persist();
+ clearForm();
+ renderHistory();
+ document.getElementById("status").textContent="Account deleted";
+ }
 }
-function render(){
-let t=today();
-let todays=db.entries.filter(x=>x.date===t);
-let inc=sum(todays.filter(x=>["income","customerpay"].includes(x.type)).map(x=>x.amount));
-let exp=sum(todays.filter(x=>["expense","supplierpay"].includes(x.type)).map(x=>x.amount));
-let balance=Number(db.opening)+sum(db.entries.filter(x=>x.date<=t).map(cashEffect));
-let cb=customerBalances(),sb=supplierBalances();
-document.getElementById("opening").innerText=money(db.opening);
-document.getElementById("balance").innerText=money(balance);
-document.getElementById("income").innerText=money(inc);
-document.getElementById("expense").innerText=money(exp);
-document.getElementById("customerTotal").innerText=money(sum(Object.values(cb).filter(x=>x>0)));
-document.getElementById("supplierTotal").innerText=money(sum(Object.values(sb).filter(x=>x>0)));
-document.getElementById("totalIn").innerText=money(inc);
-document.getElementById("totalOut").innerText=money(exp);
-document.getElementById("net").innerText=money(inc-exp);
-document.getElementById("warning").innerHTML=balance<db.limit?`<div class="warning">⚠️ Balance limit warning! Current balance ${money(balance)}. Minimum limit ${money(db.limit)}.</div>`:"";
-document.getElementById("recent").innerHTML=entriesHTML(db.entries.slice().sort((a,b)=>b.id-a.id).slice(0,5));
-listBalances("customerList",cb,document.getElementById("customerSearch").value);
-listBalances("supplierList",sb,document.getElementById("supplierSearch").value);
-let fd=document.getElementById("filterDate").value;
-let hist=db.entries.filter(x=>!fd||x.date===fd).slice().sort((a,b)=>b.id-a.id);
-document.getElementById("historyList").innerHTML=entriesHTML(hist);
-let month=document.getElementById("month").value;
-let m=db.entries.filter(x=>x.date.startsWith(month));
-let mi=sum(m.filter(x=>["income","customerpay"].includes(x.type)).map(x=>x.amount));
-let me=sum(m.filter(x=>["expense","supplierpay"].includes(x.type)).map(x=>x.amount));
-document.getElementById("monthly").innerHTML=`
-<div class="item">Total Income <strong class="green">${money(mi)}</strong></div>
-<div class="item">Total Expenses <strong class="red">${money(me)}</strong></div>
-<div class="item">Net Cash Movement <strong>${money(mi-me)}</strong></div>
-<div class="item">Transactions <strong>${m.length}</strong></div>`;
-document.getElementById("openingInput").value=db.opening;
-document.getElementById("limitInput").value=db.limit;
-}
-function entriesHTML(arr){
-if(!arr.length)return '<div class="empty">No transactions found</div>';
-return arr.map(x=>`
-<div class="item">
-<div class="flex"><b>${esc(x.person||x.note||x.type)}</b><strong>${money(x.amount)}</strong></div>
-<small>${x.date} · ${x.type.toUpperCase()} · ${esc(x.mode)}</small>
-${x.note?`<small>${esc(x.note)}</small>`:""}
-<div class="actions">
-<button onclick="editEntry(${x.id})">EDIT</button>
-<button onclick="deleteEntry(${x.id})">DELETE</button>
-</div>
-</div>`).join("");
-}
-function saveSettings(){
-db.opening=Number(document.getElementById("openingInput").value)||0;
-db.limit=Number(document.getElementById("limitInput").value)||0;
-save();alert("Settings saved");
+function renderHistory(){
+ const dates=Object.keys(records).sort().reverse();
+ document.getElementById("days").textContent=dates.length;
+ const all=dates.reduce((s,d)=>s+(Number(records[d].profit)||0),0);
+ document.getElementById("allProfit").textContent=money(all);
+ const el=document.getElementById("history");
+ el.innerHTML="";
+ if(!dates.length){el.innerHTML='<p class="muted">No saved accounts yet.</p>';return;}
+ dates.forEach(d=>{
+ const r=records[d];
+ const row=document.createElement("div");
+ row.className="history-row";
+ const info=document.createElement("div");
+ const title=document.createElement("b");
+ title.textContent=d;
+ const amount=document.createElement("div");
+ amount.className="muted";
+ amount.textContent="Profit: "+money(r.profit);
+ info.append(title,amount);
+ const btn=document.createElement("button");
+ btn.className="secondary";
+ btn.textContent="Open / Edit";
+ btn.onclick=()=>{
+ document.getElementById("date").value=d;
+ loadDate();
+ window.scrollTo({top:0,behavior:"smooth"});
+ };
+ row.append(info,btn);
+ el.appendChild(row);
+ });
 }
 function backup(){
-let a=document.createElement("a");
-a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
-a.download="SMS-Finance-Backup.json";a.click();
-URL.revokeObjectURL(a.href);
+ const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="SMS_Mandi_Backup.json";a.click();
+ URL.revokeObjectURL(url);
 }
 function restore(){
-let f=document.getElementById("restoreFile").files[0];
-if(!f)return alert("Select backup file");
-let r=new FileReader();
-r.onload=()=>{
-try{
-let d=JSON.parse(r.result);
-if(!Array.isArray(d.entries))throw Error();
-db=d;save();alert("Backup restored");
-}catch(e){alert("Invalid backup file")}
-};
-r.readAsText(f);
+ const file=document.getElementById("restoreFile").files[0];
+ if(!file){alert("Choose backup file");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const data=JSON.parse(reader.result);
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new Error();
+ for(const [d,r] of Object.entries(data)){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!r||!Array.isArray(r.items))throw new Error();
+ for(const item of r.items){
+ if(!item||typeof item.name!=="string"||!Number.isFinite(Number(item.qty))||!Number.isFinite(Number(item.rate)))throw new Error();
+ }
+ }
+ if(!confirm("Restore backup? This replaces current saved accounts."))return;
+ records=data;
+ persist();
+ renderHistory();
+ alert("Backup restored successfully");
+ }catch(e){alert("Invalid backup file");}
+ };
+ reader.readAsText(file);
 }
-function clearAll(){
-if(confirm("All financial data will be deleted. Continue?")&&confirm("Final confirmation?")){
-db={entries:[],opening:0,limit:10000};save();
-}
-}
-render();
+loadData();
+document.getElementById("date").value=today();
+addItem();
+renderHistory();
 </script>
 </body>
 </html>
