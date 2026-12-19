@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -30,6 +31,18 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;c
 .record{padding:12px;border-bottom:1px solid #ddd}
 .record button{margin:5px 3px 0 0}
 .total{font-weight:bold;color:#176b43}
+
+/* KEYBOARD FIX ONLY */
+input{
+font-size:16px !important;
+touch-action:manipulation;
+-webkit-appearance:none;
+}
+input:focus{
+scroll-margin-top:100px;
+scroll-margin-bottom:200px;
+outline-color:#176b43;
+}
 </style>
 </head>
 <body>
@@ -121,6 +134,7 @@ function addItem(name="",qty="",buy="",sell=""){
 items.push({name,qty,buy,sell});
 renderItems();
 }
+
 function renderItems(){
 document.getElementById("items").innerHTML=items.map((x,i)=>`
 <div class="item">
@@ -137,6 +151,7 @@ document.getElementById("items").innerHTML=items.map((x,i)=>`
 </div>`).join("");
 calculate();
 }
+
 function updateItem(i,k,v){items[i][k]=v;renderItems();}
 function removeItem(i){items.splice(i,1);renderItems();}
 
@@ -152,6 +167,7 @@ document.getElementById("todayExpense").textContent=money(expense);
 document.getElementById("todayProfit").textContent=money(profit);
 return {sales,itemPurchase:purchase,totalExpense:expense,profit};
 }
+
 ["purchaseExpense","transport","coolie","other"].forEach(id=>{
 document.getElementById(id).addEventListener("input",calculate);
 });
@@ -168,6 +184,7 @@ otherNote:document.getElementById("otherNote").value,
 ...calculate()
 };
 }
+
 function saveDay(){
 let d=getForm();
 if(!d.date||!d.items.length){alert("தேதி மற்றும் காய்கறி விவரங்களை உள்ளிடவும்");return;}
@@ -177,6 +194,7 @@ localStorage.setItem(KEY,JSON.stringify(data));
 alert("கணக்கு சேமிக்கப்பட்டது!");
 refresh();showRecords();
 }
+
 function loadDay(d){
 let x=data[d];if(!x)return;
 document.getElementById("date").value=x.date;
@@ -185,6 +203,7 @@ items=JSON.parse(JSON.stringify(x.items||[]));
 renderItems();
 window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function showRecords(){
 let d=document.getElementById("searchDate").value;
 let list=Object.keys(data).sort().reverse();
@@ -201,11 +220,13 @@ return `<div class="record">
 </div>`;
 }).join(""):"கணக்கு இல்லை";
 }
+
 function deleteDay(d){
 if(!confirm("கணக்கை நீக்கவா?"))return;
 delete data[d];localStorage.setItem(KEY,JSON.stringify(data));
 refresh();showRecords();
 }
+
 function refresh(){
 let list=Object.values(data);
 let s=list.reduce((a,x)=>a+x.sales,0);
@@ -216,6 +237,7 @@ document.getElementById("allProfit").textContent=money(s-e);
 document.getElementById("allDays").textContent=list.length;
 monthly();
 }
+
 function monthly(){
 let m=document.getElementById("month").value;
 let list=Object.values(data).filter(x=>x.date.startsWith(m));
@@ -270,8 +292,10 @@ ctx.textAlign="right";ctx.fillText(money(d.profit),840,y+47);
 c.toBlob(resolve,"image/png");
 });
 }
+
 async function shareSaved(d){await shareData(data[d]);}
 async function shareDay(){await shareData(getForm());}
+
 async function shareData(d){
 try{
 let blob=await makeImage(d);
@@ -285,11 +309,13 @@ alert("Image Download செய்யப்பட்டது. WhatsApp-ல் �
 }
 }catch(e){alert("Image Share முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.");}
 }
+
 function backup(){
 let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
 let a=document.createElement("a");a.href=URL.createObjectURL(blob);
 a.download="SMS-Mandi-Backup.json";a.click();
 }
+
 function restore(e){
 let f=e.target.files[0];if(!f)return;
 let r=new FileReader();
@@ -304,6 +330,7 @@ refresh();showRecords();alert("Backup Restore வெற்றி!");
 };
 r.readAsText(f);
 }
+
 addItem();
 refresh();
 showRecords();
