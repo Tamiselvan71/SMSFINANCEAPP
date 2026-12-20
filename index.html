@@ -15,7 +15,7 @@ main{max-width:850px;margin:auto;padding:12px}
 .card{background:white;padding:15px;border-radius:13px;margin-bottom:13px;box-shadow:0 2px 8px #0001}
 h3{margin:0 0 13px;color:#174d35}
 label{display:block;font-size:13px;margin:10px 0 5px;font-weight:bold}
-input{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:8px;font-size:16px}
+input{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:8px;font-size:16px;min-width:0}
 button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;cursor:pointer}
 .primary{background:#176b43;color:white;width:100%;margin-top:12px}
 .whatsapp{background:#20b85a;color:white;width:100%;margin-top:10px}
@@ -27,17 +27,29 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;c
 .stat strong{display:block;font-size:20px;margin-top:7px}
 .item{border:1px solid #dce4df;padding:12px;border-radius:9px;margin:10px 0}
 .item h4{margin:0 0 8px}
-.item button{margin-top:8px}
 .record{padding:12px;border-bottom:1px solid #ddd}
 .record button{margin:5px 3px 0 0}
 .total{font-weight:bold;color:#176b43}
+.tablehead,.itemrow{display:grid;grid-template-columns:1.3fr .8fr .9fr .9fr;gap:6px;align-items:center}
+.tablehead{font-size:12px;font-weight:bold;color:#52665a;padding:5px 0}
+.itemrow input{padding:10px 5px;font-size:14px}
+.itemrow .lineTotal{font-size:13px;font-weight:bold;text-align:right;overflow-wrap:anywhere}
+.itemrow button{padding:7px 4px}
+.grand{background:#edf7ef;padding:13px;border-radius:9px;text-align:right;font-size:18px;font-weight:bold;color:#176b43;margin-top:12px}
+@media(max-width:380px){
+.tablehead,.itemrow{grid-template-columns:1.2fr .75fr .85fr .9fr;gap:4px}
+.itemrow input{font-size:13px;padding:9px 3px}
+.itemrow .lineTotal{font-size:12px}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h2>SMS COMMISSION MANDI</h2>
 <p>தினசரி வரவு செலவு மற்றும் லாப கணக்கு</p>
 </header>
+
 <main>
 
 <div class="card">
@@ -55,28 +67,46 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;c
 <label>தேதி</label>
 <input type="date" id="date">
 
-<h3 style="margin-top:20px">🥬 காய்கறி விவரங்கள்</h3>
+<h3 style="margin-top:20px">🥬 காய்கறி விற்பனை விவரங்கள்</h3>
+
+<div class="tablehead">
+<div>காய்கறி</div>
+<div>Qty</div>
+<div>Rate</div>
+<div>Total</div>
+</div>
+
 <div id="items"></div>
+
 <button class="primary" onclick="addItem()">+ புதிய காய்கறி சேர்க்க</button>
 
+<div class="grand">
+மொத்த விற்பனை: <span id="salesTotal">₹0</span>
+</div>
+
 <h3 style="margin-top:22px">💰 செலவு விவரங்கள்</h3>
+
 <label>கொள்முதல் செலவு</label>
 <input type="number" id="purchaseExpense" placeholder="₹">
+
 <label>Transport செலவு</label>
 <input type="number" id="transport" placeholder="₹">
+
 <label>Coolie செலவு</label>
 <input type="number" id="coolie" placeholder="₹">
+
 <label>மற்ற செலவுகள்</label>
 <input type="number" id="other" placeholder="₹">
+
 <label>மற்ற செலவு விவரம்</label>
 <input id="otherNote" placeholder="விவரம்">
 
 <div class="stats" style="margin-top:15px">
 <div class="stat"><span>மொத்த விற்பனை</span><strong id="todaySales">₹0</strong></div>
-<div class="stat"><span>மொத்த கொள்முதல்</span><strong id="todayPurchase">₹0</strong></div>
 <div class="stat"><span>மொத்த செலவு</span><strong id="todayExpense">₹0</strong></div>
 <div class="stat"><span>நிகர லாபம்</span><strong id="todayProfit">₹0</strong></div>
 </div>
+
 <button class="primary" onclick="saveDay()">💾 கணக்கை சேமிக்க</button>
 <button class="whatsapp" onclick="shareDay()">🟢 WhatsApp-ல் Image Share</button>
 </div>
@@ -109,7 +139,11 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;font-size:14px;c
 
 <script>
 const KEY="SMS_MANDI_PROFIT_V1";
-let data=JSON.parse(localStorage.getItem(KEY)||"{}");
+let data={};
+try{
+data=JSON.parse(localStorage.getItem(KEY)||"{}");
+}catch(e){data={};}
+
 let items=[];
 
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
@@ -120,41 +154,74 @@ document.getElementById("date").value=today();
 document.getElementById("searchDate").value=today();
 document.getElementById("month").value=today().slice(0,7);
 
-function addItem(name="",qty="",buy="",sell=""){
-items.push({name,qty,buy,sell});
+function saveStorage(){
+localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function addItem(name="",qty="",rate=""){
+items.push({name,qty,rate});
 renderItems();
 }
 
 function renderItems(){
-document.getElementById("items").innerHTML=items.map((x,i)=>`
-<div class="item">
-<h4>காய்கறி ${i+1}</h4>
-<label>காய்கறி பெயர்</label>
-<input value="${x.name}" placeholder="தக்காளி" oninput="updateItem(${i},'name',this.value)">
-<div class="grid">
-<div><label>Qty / Box</label><input type="number" value="${x.qty}" oninput="updateItem(${i},'qty',this.value)"></div>
-<div><label>கொள்முதல் Rate</label><input type="number" value="${x.buy}" oninput="updateItem(${i},'buy',this.value)"></div>
-<div><label>விற்பனை Rate</label><input type="number" value="${x.sell}" oninput="updateItem(${i},'sell',this.value)"></div>
-<div><label>மொத்த விற்பனை</label><input value="${money(Number(x.qty||0)*Number(x.sell||0))}" disabled></div>
-</div>
-<button class="danger small" onclick="removeItem(${i})">நீக்கு</button>
-</div>`).join("");
+const container=document.getElementById("items");
+container.innerHTML="";
+
+items.forEach((x,i)=>{
+let row=document.createElement("div");
+row.className="itemrow";
+row.style.marginBottom="10px";
+
+let name=document.createElement("input");
+name.placeholder="பெயர்";
+name.value=x.name;
+name.setAttribute("aria-label","காய்கறி பெயர்");
+name.addEventListener("input",e=>updateItem(i,"name",e.target.value));
+
+let qty=document.createElement("input");
+qty.type="number";
+qty.placeholder="Qty";
+qty.value=x.qty;
+qty.setAttribute("aria-label","Qty");
+qty.addEventListener("input",e=>updateItem(i,"qty",e.target.value));
+
+let rate=document.createElement("input");
+rate.type="number";
+rate.placeholder="Rate";
+rate.value=x.rate;
+rate.setAttribute("aria-label","Rate");
+rate.addEventListener("input",e=>updateItem(i,"rate",e.target.value));
+
+let total=document.createElement("div");
+total.className="lineTotal";
+total.textContent=money(Number(x.qty||0)*Number(x.rate||0));
+
+let remove=document.createElement("button");
+remove.className="danger";
+remove.textContent="×";
+remove.title="நீக்கு";
+remove.addEventListener("click",()=>removeItem(i));
+
+row.append(name,qty,rate,total);
+container.appendChild(row);
+
+let removeRow=document.createElement("div");
+removeRow.style.textAlign="right";
+removeRow.appendChild(remove);
+container.appendChild(removeRow);
+});
+
 calculate();
 }
 
-/* KEYBOARD PROBLEM FIX */
 function updateItem(i,k,v){
 items[i][k]=v;
 
-let itemBox=document.getElementById("items").children[i];
-
-if(itemBox && (k==="qty" || k==="sell")){
-let totalInput=itemBox.querySelectorAll("input")[3];
-if(totalInput){
-totalInput.value=money(Number(items[i].qty||0)*Number(items[i].sell||0));
+let rows=document.getElementById("items").querySelectorAll(".itemrow");
+if(rows[i]){
+rows[i].querySelector(".lineTotal").textContent=
+money(Number(items[i].qty||0)*Number(items[i].rate||0));
 }
-}
-
 calculate();
 }
 
@@ -164,18 +231,20 @@ renderItems();
 }
 
 function calculate(){
-let sales=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.sell)||0),0);
-let purchase=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.buy)||0),0);
-let extra=val("purchaseExpense")+val("transport")+val("coolie")+val("other");
-let expense=purchase+extra;
+let sales=items.reduce((a,x)=>
+a+(Number(x.qty)||0)*(Number(x.rate)||0),0);
+
+let expense=val("purchaseExpense")+val("transport")+
+val("coolie")+val("other");
+
 let profit=sales-expense;
 
+document.getElementById("salesTotal").textContent=money(sales);
 document.getElementById("todaySales").textContent=money(sales);
-document.getElementById("todayPurchase").textContent=money(purchase);
 document.getElementById("todayExpense").textContent=money(expense);
 document.getElementById("todayProfit").textContent=money(profit);
 
-return {sales,itemPurchase:purchase,totalExpense:expense,profit};
+return {sales,totalExpense:expense,profit};
 }
 
 ["purchaseExpense","transport","coolie","other"].forEach(id=>{
@@ -197,19 +266,33 @@ otherNote:document.getElementById("otherNote").value,
 
 function saveDay(){
 let d=getForm();
-if(!d.date||!d.items.length){alert("தேதி மற்றும் காய்கறி விவரங்களை உள்ளிடவும்");return;}
-if(!confirm("இந்த தேதிக்கான கணக்கை சேமிக்கவா?"))return;
-data[d.date]=d;
-localStorage.setItem(KEY,JSON.stringify(data));
-alert("கணக்கு சேமிக்கப்பட்டது!");
-refresh();showRecords();
+
+if(!d.date||!d.items.length){
+alert("தேதி மற்றும் காய்கறி விவரங்களை உள்ளிடவும்");
+return;
 }
 
-function loadDay(d){
-let x=data[d];if(!x)return;
+if(!confirm("இந்த தேதிக்கான கணக்கை சேமிக்கவா?"))return;
+
+data[d.date]=d;
+saveStorage();
+
+alert("கணக்கு சேமிக்கப்பட்டது!");
+refresh();
+showRecords();
+}
+
+function loadDay(date){
+let x=data[date];
+if(!x)return;
+
 document.getElementById("date").value=x.date;
 items=JSON.parse(JSON.stringify(x.items||[]));
-["purchaseExpense","transport","coolie","other","otherNote"].forEach(k=>document.getElementById(k).value=x[k]||"");
+
+["purchaseExpense","transport","coolie","other","otherNote"].forEach(k=>{
+document.getElementById(k).value=x[k]??"";
+});
+
 renderItems();
 window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -217,42 +300,79 @@ window.scrollTo({top:0,behavior:"smooth"});
 function showRecords(){
 let d=document.getElementById("searchDate").value;
 let list=Object.keys(data).sort().reverse();
+
 if(d)list=list.filter(x=>x===d);
-document.getElementById("records").innerHTML=list.length?list.map(k=>{
+
+let container=document.getElementById("records");
+container.innerHTML="";
+
+if(!list.length){
+container.textContent="கணக்கு இல்லை";
+return;
+}
+
+list.forEach(k=>{
 let x=data[k];
-return `<div class="record">
-<b>${k}</b>
-<p>விற்பனை: ${money(x.sales)} | செலவு: ${money(x.totalExpense)}</p>
-<p class="total">லாபம்: ${money(x.profit)}</p>
-<button class="small primary" onclick="loadDay('${k}')">திருத்து</button>
-<button class="small whatsapp" onclick="shareSaved('${k}')">WhatsApp</button>
-<button class="small danger" onclick="deleteDay('${k}')">நீக்கு</button>
-</div>`;
-}).join(""):"கணக்கு இல்லை";
+let div=document.createElement("div");
+div.className="record";
+
+let title=document.createElement("b");
+title.textContent=k;
+div.appendChild(title);
+
+let p=document.createElement("p");
+p.textContent="விற்பனை: "+money(x.sales)+" | செலவு: "+money(x.totalExpense);
+div.appendChild(p);
+
+let profit=document.createElement("p");
+profit.className="total";
+profit.textContent="லாபம்: "+money(x.profit);
+div.appendChild(profit);
+
+function makeButton(text,cls,fn){
+let b=document.createElement("button");
+b.className=cls;
+b.textContent=text;
+b.addEventListener("click",fn);
+div.appendChild(b);
+}
+
+makeButton("திருத்து","small primary",()=>loadDay(k));
+makeButton("WhatsApp","small whatsapp",()=>shareSaved(k));
+makeButton("நீக்கு","small danger",()=>deleteDay(k));
+
+container.appendChild(div);
+});
 }
 
 function deleteDay(d){
 if(!confirm("கணக்கை நீக்கவா?"))return;
-delete data[d];localStorage.setItem(KEY,JSON.stringify(data));
-refresh();showRecords();
+delete data[d];
+saveStorage();
+refresh();
+showRecords();
 }
 
 function refresh(){
 let list=Object.values(data);
-let s=list.reduce((a,x)=>a+x.sales,0);
-let e=list.reduce((a,x)=>a+x.totalExpense,0);
+let s=list.reduce((a,x)=>a+(Number(x.sales)||0),0);
+let e=list.reduce((a,x)=>a+(Number(x.totalExpense)||0),0);
+
 document.getElementById("allSales").textContent=money(s);
 document.getElementById("allExpense").textContent=money(e);
 document.getElementById("allProfit").textContent=money(s-e);
 document.getElementById("allDays").textContent=list.length;
+
 monthly();
 }
 
 function monthly(){
 let m=document.getElementById("month").value;
-let list=Object.values(data).filter(x=>x.date.startsWith(m));
-let s=list.reduce((a,x)=>a+x.sales,0);
-let e=list.reduce((a,x)=>a+x.totalExpense,0);
+let list=Object.values(data).filter(x=>x.date&&x.date.startsWith(m));
+
+let s=list.reduce((a,x)=>a+(Number(x.sales)||0),0);
+let e=list.reduce((a,x)=>a+(Number(x.totalExpense)||0),0);
+
 document.getElementById("mSales").textContent=money(s);
 document.getElementById("mExpense").textContent=money(e);
 document.getElementById("mProfit").textContent=money(s-e);
@@ -260,153 +380,154 @@ document.getElementById("mProfit").textContent=money(s-e);
 
 function makeImage(d){
 return new Promise(resolve=>{
-let c=document.createElement("canvas"),ctx=c.getContext("2d");
-c.width=900;c.height=650+d.items.length*105;
-ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);
-ctx.fillStyle="#123d2b";ctx.fillRect(0,0,900,125);
-ctx.fillStyle="white";ctx.textAlign="center";
+let c=document.createElement("canvas");
+let ctx=c.getContext("2d");
+c.width=900;
+c.height=650+d.items.length*75;
+
+ctx.fillStyle="white";
+ctx.fillRect(0,0,c.width,c.height);
+
+ctx.fillStyle="#123d2b";
+ctx.fillRect(0,0,900,125);
+
+ctx.fillStyle="white";
+ctx.textAlign="center";
 ctx.font="bold 38px Arial";
 ctx.fillText("SMS COMMISSION MANDI",450,55);
 ctx.font="24px Arial";
-ctx.fillText("தினசரி லாப நஷ்ட கணக்கு",450,95);
-ctx.textAlign="left";ctx.fillStyle="#222";
+ctx.fillText("தினசரி கணக்கு விவரம்",450,95);
+
+ctx.textAlign="left";
+ctx.fillStyle="#222";
 ctx.font="25px Arial";
 ctx.fillText("தேதி: "+d.date,45,175);
+
 let y=230;
 ctx.font="bold 23px Arial";
-ctx.fillText("காய்கறி விவரங்கள்",45,y);y+=45;
+ctx.fillText("காய்கறி | Qty | Rate | Total",45,y);
+y+=45;
+
 ctx.font="21px Arial";
 d.items.forEach(x=>{
-ctx.fillText(x.name+" | Qty: "+x.qty,50,y);y+=30;
-ctx.fillText("கொள்முதல்: "+money(x.qty*x.buy)+" | விற்பனை: "+money(x.qty*x.sell),70,y);y+=48;
+ctx.textAlign="left";
+ctx.fillText(x.name||"காய்கறி",45,y);
+ctx.textAlign="center";
+ctx.fillText(x.qty,430,y);
+ctx.fillText(money(x.rate),570,y);
+ctx.textAlign="right";
+ctx.fillText(money(Number(x.qty)*Number(x.rate)),850,y);
+y+=65;
 });
-y+=10;
-ctx.strokeStyle="#ccc";ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(860,y);ctx.stroke();
-y+=45;ctx.font="22px Arial";
+
+y+=15;
+ctx.strokeStyle="#ccc";
+ctx.beginPath();
+ctx.moveTo(40,y);
+ctx.lineTo(860,y);
+ctx.stroke();
+
+y+=45;
+ctx.font="22px Arial";
+
 [
 ["மொத்த விற்பனை",money(d.sales)],
-["பொருள் கொள்முதல்",money(d.itemPurchase)],
-["கூடுதல் கொள்முதல்",money(d.purchaseExpense)],
+["கொள்முதல் செலவு",money(d.purchaseExpense)],
 ["Transport",money(d.transport)],
 ["Coolie",money(d.coolie)],
 ["மற்ற செலவுகள்",money(d.other)],
 ["மொத்த செலவு",money(d.totalExpense)]
 ].forEach(a=>{
-ctx.fillStyle="#222";ctx.textAlign="left";ctx.fillText(a[0],50,y);
-ctx.textAlign="right";ctx.fillText(a[1],850,y);y+=43;
+ctx.fillStyle="#222";
+ctx.textAlign="left";
+ctx.fillText(a[0],50,y);
+ctx.textAlign="right";
+ctx.fillText(a[1],850,y);
+y+=43;
 });
-ctx.fillStyle="#123d2b";ctx.fillRect(35,y,830,75);
-ctx.fillStyle="white";ctx.font="bold 28px Arial";
-ctx.textAlign="left";ctx.fillText("நிகர லாபம்",55,y+47);
-ctx.textAlign="right";ctx.fillText(money(d.profit),840,y+47);
+
+ctx.fillStyle="#123d2b";
+ctx.fillRect(35,y,830,75);
+ctx.fillStyle="white";
+ctx.font="bold 28px Arial";
+ctx.textAlign="left";
+ctx.fillText("நிகர லாபம்",55,y+47);
+ctx.textAlign="right";
+ctx.fillText(money(d.profit),840,y+47);
+
 c.toBlob(resolve,"image/png");
 });
 }
 
-async function shareSaved(d){await shareData(data[d]);}
-async function shareDay(){await shareData(getForm());}
+async function shareSaved(d){
+if(data[d])await shareData(data[d]);
+}
+
+async function shareDay(){
+await shareData(getForm());
+}
 
 async function shareData(d){
 try{
 let blob=await makeImage(d);
+if(!blob)throw Error();
+
 let file=new File([blob],"SMS-Mandi-"+d.date+".png",{type:"image/png"});
+
 if(navigator.canShare&&navigator.canShare({files:[file]})){
-await navigator.share({files:[file],title:"SMS Commission Mandi",text:"தினசரி கணக்கு"});
+await navigator.share({
+files:[file],
+title:"SMS Commission Mandi",
+text:"தினசரி கணக்கு"
+});
 }else{
+let url=URL.createObjectURL(blob);
 let a=document.createElement("a");
-a.href=URL.createObjectURL(blob);a.download="SMS-Mandi-"+d.date+".png";a.click();
+a.href=url;
+a.download="SMS-Mandi-"+d.date+".png";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
 alert("Image Download செய்யப்பட்டது. WhatsApp-ல் பகிரவும்.");
 }
-}catch(e){alert("Image Share முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.");}
+}catch(e){
+alert("Image Share முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.");
+}
 }
 
 function backup(){
 let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);
-a.download="SMS-Mandi-Backup.json";a.click();
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="SMS-Mandi-Backup.json";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
 function restore(e){
-let f=e.target.files[0];if(!f)return;
+let f=e.target.files[0];
+if(!f)return;
+
 let r=new FileReader();
+
 r.onload=()=>{
 try{
 let x=JSON.parse(r.result);
 if(!x||typeof x!=="object"||Array.isArray(x))throw Error();
-if(!confirm("பழைய Backup-ஐ Restore செய்யவா?"))return;
-data=x;localStorage.setItem(KEY,JSON.stringify(data));
-refresh();showRecords();alert("Backup Restore வெற்றி!");
-}catch(err){alert("தவறான Backup File");}
-};
-r.readAsText(f);
-}
 
-addItem();
+if(!confirm("Backup Restore செய்யவா?"))return;
+
+data=x;
+saveStorage();
 refresh();
 showRecords();
-</script>
-</body>
-</html>
-்: "+money(x.qty*x.buy)+" | விற்பனை: "+money(x.qty*x.sell),70,y);y+=48;
-});
-y+=10;
-ctx.strokeStyle="#ccc";ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(860,y);ctx.stroke();
-y+=45;ctx.font="22px Arial";
-[
-["மொத்த விற்பனை",money(d.sales)],
-["பொருள் கொள்முதல்",money(d.itemPurchase)],
-["கூடுதல் கொள்முதல்",money(d.purchaseExpense)],
-["Transport",money(d.transport)],
-["Coolie",money(d.coolie)],
-["மற்ற செலவுகள்",money(d.other)],
-["மொத்த செலவு",money(d.totalExpense)]
-].forEach(a=>{
-ctx.fillStyle="#222";ctx.textAlign="left";ctx.fillText(a[0],50,y);
-ctx.textAlign="right";ctx.fillText(a[1],850,y);y+=43;
-});
-ctx.fillStyle="#123d2b";ctx.fillRect(35,y,830,75);
-ctx.fillStyle="white";ctx.font="bold 28px Arial";
-ctx.textAlign="left";ctx.fillText("நிகர லாபம்",55,y+47);
-ctx.textAlign="right";ctx.fillText(money(d.profit),840,y+47);
-c.toBlob(resolve,"image/png");
-});
+alert("Backup Restore வெற்றி!");
+}catch(err){
+alert("தவறான Backup File");
 }
-
-async function shareSaved(d){await shareData(data[d]);}
-async function shareDay(){await shareData(getForm());}
-
-async function shareData(d){
-try{
-let blob=await makeImage(d);
-let file=new File([blob],"SMS-Mandi-"+d.date+".png",{type:"image/png"});
-if(navigator.canShare&&navigator.canShare({files:[file]})){
-await navigator.share({files:[file],title:"SMS Commission Mandi",text:"தினசரி கணக்கு"});
-}else{
-let a=document.createElement("a");
-a.href=URL.createObjectURL(blob);a.download="SMS-Mandi-"+d.date+".png";a.click();
-alert("Image Download செய்யப்பட்டது. WhatsApp-ல் பகிரவும்.");
-}
-}catch(e){alert("Image Share முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.");}
-}
-
-function backup(){
-let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);
-a.download="SMS-Mandi-Backup.json";a.click();
-}
-
-function restore(e){
-let f=e.target.files[0];if(!f)return;
-let r=new FileReader();
-r.onload=()=>{
-try{
-let x=JSON.parse(r.result);
-if(!x||typeof x!=="object"||Array.isArray(x))throw Error();
-if(!confirm("பழைய Backup-ஐ Restore செய்யவா?"))return;
-data=x;localStorage.setItem(KEY,JSON.stringify(data));
-refresh();showRecords();alert("Backup Restore வெற்றி!");
-}catch(err){alert("தவறான Backup File");}
+e.target.value="";
 };
+
 r.readAsText(f);
 }
 
